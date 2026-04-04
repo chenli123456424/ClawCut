@@ -5,69 +5,1862 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ClawCut</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #071a21;
+      --bg-soft: #0d2a34;
+      --panel: rgba(10, 36, 45, 0.72);
+      --panel-border: rgba(139, 188, 204, 0.28);
+      --text: #e7f5fa;
+      --muted: #95b7c3;
+      --accent: #14d8b4;
+      --accent-soft: rgba(20, 216, 180, 0.16);
+      --warn: #ffcb6b;
+      --danger: #ff7b7b;
+      --shadow: 0 20px 45px rgba(1, 12, 15, 0.5);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      font-family: system-ui, sans-serif;
-      background: #0f0f0f;
-      color: #f0f0f0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(31, 114, 133, 0.22), transparent 35%),
+        radial-gradient(circle at 88% 84%, rgba(14, 168, 144, 0.24), transparent 32%),
+        linear-gradient(160deg, #041015 0%, #082028 42%, #061820 100%);
+      overflow: hidden;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 260px 1fr 320px;
+      gap: 14px;
+      height: 100vh;
+      padding: 14px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .left-rail {
+      padding: 16px;
       display: flex;
       flex-direction: column;
+      gap: 18px;
+      animation: slideIn 0.55s ease;
+    }
+
+    .brand {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      height: 100vh;
-      gap: 16px;
+      justify-content: space-between;
+      gap: 10px;
     }
-    h1 { font-size: 1.8rem; letter-spacing: 0.05em; }
-    textarea {
-      width: 560px;
-      height: 120px;
+
+    .brand h1 {
+      font-size: 1.3rem;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    .tag {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.76rem;
+      border: 1px solid rgba(20, 216, 180, 0.35);
+    }
+
+    .status-card {
+      border: 1px solid rgba(148, 188, 202, 0.2);
+      border-radius: 12px;
       padding: 12px;
-      border-radius: 8px;
-      border: 1px solid #333;
-      background: #1a1a1a;
-      color: #f0f0f0;
-      font-size: 0.95rem;
-      resize: vertical;
+      background: linear-gradient(140deg, rgba(11, 55, 67, 0.65), rgba(7, 36, 45, 0.4));
     }
-    button {
-      padding: 10px 32px;
-      border-radius: 8px;
-      border: none;
-      background: #6c63ff;
-      color: #fff;
-      font-size: 1rem;
+
+    .status-card h2 {
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      color: #b8dbe6;
+      font-weight: 600;
+    }
+
+    .status-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .status-list strong {
+      color: var(--text);
+      font-weight: 600;
+      margin-left: 6px;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cde2e9;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
       cursor: pointer;
-      transition: background 0.2s;
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
     }
-    button:hover { background: #574fd6; }
-    #langToggle {
+
+    .nav button:hover,
+    .nav button.active {
+      background: rgba(123, 173, 188, 0.14);
+      border-color: rgba(139, 188, 204, 0.32);
+      color: #f2fbff;
+      transform: translateX(2px);
+    }
+
+    .left-footer {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .left-footer button {
+      background: rgba(9, 43, 53, 0.8);
+      color: #d7edf4;
+      border: 1px solid rgba(139, 188, 204, 0.35);
+      border-radius: 9px;
+      padding: 9px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .main {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 14px;
+      min-height: 0;
+      animation: riseIn 0.6s ease;
+    }
+
+    .content-stack {
+      display: grid;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .view {
+      display: none;
+      min-height: 0;
+      gap: 12px;
+      animation: riseIn 0.32s ease;
+    }
+
+    .view.active {
+      display: grid;
+      height: 100%;
+      min-height: 0;
+    }
+
+    #view-workspace {
+      grid-template-rows: 1fr auto;
+      min-height: 0;
+    }
+
+    #view-openclaw {
+      grid-template-rows: 1fr;
+      min-height: 0;
+    }
+
+    .topbar {
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .topbar h2 {
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+
+    .topbar p {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .chip {
+      border: 1px solid rgba(139, 188, 204, 0.32);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: #cae7f1;
+      background: rgba(11, 52, 63, 0.56);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #96aab3;
+      box-shadow: 0 0 0 3px rgba(150, 170, 179, 0.18);
+      flex-shrink: 0;
+    }
+
+    .status-chip.ready .status-dot {
+      background: #22d19a;
+      box-shadow: 0 0 0 3px rgba(34, 209, 154, 0.2);
+    }
+
+    .status-chip.recovering .status-dot {
+      background: #ffd166;
+      box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.2);
+    }
+
+    .status-chip.error .status-dot {
+      background: #ff7b7b;
+      box-shadow: 0 0 0 3px rgba(255, 123, 123, 0.2);
+    }
+
+    .status-chip.not-installed .status-dot {
+      background: #ff9f43;
+      box-shadow: 0 0 0 3px rgba(255, 159, 67, 0.2);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 12px;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .chat,
+    .tasks,
+    .compose,
+    .preview,
+    .ops {
+      padding: 14px;
+      min-height: 0;
+    }
+
+    .chat {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      color: #badce7;
+      margin-bottom: 6px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      max-height: 100%;
+      min-height: 0;
+      overflow: auto;
+      padding-right: 4px;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+    }
+
+    .messages::-webkit-scrollbar,
+    .terminal-box::-webkit-scrollbar {
+      width: 9px;
+      height: 9px;
+    }
+
+    .messages::-webkit-scrollbar-track,
+    .terminal-box::-webkit-scrollbar-track {
+      background: rgba(9, 37, 46, 0.65);
+      border-radius: 999px;
+    }
+
+    .messages::-webkit-scrollbar-thumb,
+    .terminal-box::-webkit-scrollbar-thumb {
+      background: rgba(110, 172, 190, 0.45);
+      border-radius: 999px;
+      border: 2px solid rgba(9, 37, 46, 0.65);
+    }
+
+    .messages::-webkit-scrollbar-thumb:hover,
+    .terminal-box::-webkit-scrollbar-thumb:hover {
+      background: rgba(131, 206, 227, 0.62);
+    }
+
+    .chat-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .chat-row.user {
+      justify-content: flex-end;
+    }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+      border: 1px solid rgba(139, 188, 204, 0.34);
+      color: #cde8f2;
+      background: rgba(10, 52, 64, 0.8);
+    }
+
+    .chat-row.user .avatar {
+      background: rgba(20, 216, 180, 0.2);
+      color: #82f2db;
+      border-color: rgba(20, 216, 180, 0.38);
+      order: 2;
+    }
+
+    .msg {
+      position: relative;
+      border: 1px solid rgba(139, 188, 204, 0.26);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      max-width: min(90%, 620px);
+      white-space: pre-wrap;
+    }
+
+    .chat-row.agent .msg {
+      background: rgba(12, 45, 58, 0.62);
+      border-top-left-radius: 6px;
+    }
+
+    .chat-row.user .msg {
+      background: rgba(9, 67, 80, 0.55);
+      border-color: rgba(20, 216, 180, 0.32);
+      border-top-right-radius: 6px;
+      order: 1;
+    }
+
+    .chat-row.agent .msg::before,
+    .chat-row.user .msg::after {
+      content: '';
+      position: absolute;
+      bottom: 6px;
+      width: 9px;
+      height: 9px;
+      transform: rotate(45deg);
+      border: 1px solid rgba(139, 188, 204, 0.26);
+      background: inherit;
+    }
+
+    .chat-row.agent .msg::before {
+      left: -5px;
+      border-right: none;
+      border-top: none;
+    }
+
+    .chat-row.user .msg::after {
+      right: -5px;
+      border-left: none;
+      border-bottom: none;
+    }
+
+    .tasks {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: auto;
+    }
+
+    .task-item {
+      border: 1px solid rgba(139, 188, 204, 0.28);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(8, 39, 49, 0.55);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    .task-item span {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .pill {
+      font-size: 0.74rem;
+      border-radius: 999px;
+      padding: 4px 9px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .pill.running {
+      color: var(--accent);
+      background: rgba(20, 216, 180, 0.12);
+      border-color: rgba(20, 216, 180, 0.26);
+    }
+
+    .pill.pending {
+      color: var(--warn);
+      background: rgba(255, 203, 107, 0.12);
+      border-color: rgba(255, 203, 107, 0.3);
+    }
+
+    .pill.done {
+      color: #8ef2d1;
+      background: rgba(142, 242, 209, 0.12);
+      border-color: rgba(142, 242, 209, 0.24);
+    }
+
+    .compose {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    textarea {
+      width: 100%;
+      height: 88px;
+      background: rgba(7, 31, 39, 0.7);
+      border: 1px solid rgba(139, 188, 204, 0.36);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 10px 12px;
+      resize: none;
+      font-size: 0.9rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .primary,
+    .secondary {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #13d2b0, #16a78d);
+      color: #062124;
+      font-weight: 700;
+    }
+
+    .secondary {
+      background: rgba(12, 52, 63, 0.8);
+      color: #cde5ed;
+      border: 1px solid rgba(139, 188, 204, 0.35);
+    }
+
+    .right {
+      display: grid;
+      grid-template-rows: 1.2fr 1fr;
+      gap: 14px;
+      animation: slideInRight 0.65s ease;
+    }
+
+    .preview {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preview-box {
+      flex: 1;
+      border-radius: 12px;
+      border: 1px solid rgba(139, 188, 204, 0.28);
+      background:
+        linear-gradient(160deg, rgba(10, 43, 53, 0.9), rgba(7, 29, 37, 0.9)),
+        repeating-linear-gradient(
+          120deg,
+          rgba(255, 255, 255, 0.03) 0,
+          rgba(255, 255, 255, 0.03) 10px,
+          transparent 10px,
+          transparent 20px
+        );
+      display: grid;
+      place-items: center;
+      color: #a5c9d5;
+      font-size: 0.88rem;
+      min-height: 170px;
+    }
+
+    .ops {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .op-item {
+      border-left: 3px solid rgba(20, 216, 180, 0.55);
+      background: rgba(8, 35, 44, 0.58);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #c6e5ee;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      min-height: 0;
+    }
+
+    .page-card {
+      padding: 14px;
+    }
+
+    .page-card h3 {
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+      color: #d9f2f8;
+    }
+
+    .page-card p {
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    .list {
+      margin-top: 10px;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .list li {
+      border: 1px solid rgba(139, 188, 204, 0.2);
+      background: rgba(8, 40, 50, 0.45);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.82rem;
+      color: #c8e3eb;
+    }
+
+    .draft-controls {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .draft-select {
+      width: 100%;
+      background: rgba(8, 33, 42, 0.85);
+      border: 1px solid rgba(139, 188, 204, 0.35);
+      border-radius: 10px;
+      color: #d5edf5;
+      padding: 9px 10px;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .mini-btn {
+      border: 1px solid rgba(139, 188, 204, 0.35);
+      background: rgba(10, 50, 62, 0.7);
+      color: #d8ecf3;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.4;
+      min-height: 18px;
+    }
+
+    .draft-list-wrap {
+      margin-top: 10px;
+      border-top: 1px solid rgba(139, 188, 204, 0.2);
+      padding-top: 10px;
+    }
+
+    .draft-list-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow: auto;
+      padding-right: 3px;
+      margin-top: 8px;
+    }
+
+    .draft-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid rgba(139, 188, 204, 0.28);
+      background: rgba(9, 41, 51, 0.65);
+      border-radius: 10px;
+      padding: 9px 10px;
+      color: #d8edf4;
+      cursor: pointer;
+    }
+
+    .draft-item:hover {
+      border-color: rgba(20, 216, 180, 0.42);
+      background: rgba(10, 53, 64, 0.65);
+    }
+
+    .draft-item.active {
+      border-color: rgba(20, 216, 180, 0.52);
+      background: rgba(10, 63, 74, 0.68);
+      box-shadow: inset 0 0 0 1px rgba(20, 216, 180, 0.18);
+    }
+
+    .draft-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .draft-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .draft-preview {
+      width: 100%;
+      display: grid;
+      gap: 10px;
+      text-align: left;
+      border: 1px solid rgba(139, 188, 204, 0.24);
+      border-radius: 10px;
+      background: rgba(8, 35, 44, 0.52);
+      padding: 10px;
+    }
+
+    .draft-preview-row {
+      font-size: 0.82rem;
+      color: #d8edf5;
+      line-height: 1.4;
+      word-break: break-all;
+    }
+
+    .draft-preview-row span:first-child {
+      color: #99bfcc;
+      margin-right: 6px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 2px;
+    }
+
+    .app.openclaw-mode {
+      grid-template-columns: 260px 1fr;
+    }
+
+    .app.openclaw-mode .right {
+      display: none;
+    }
+
+    .openclaw-layout {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr;
+      gap: 12px;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .terminal-panel,
+    .command-panel {
+      padding: 14px;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .terminal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .terminal-box {
+      flex: 1;
+      max-height: 100%;
+      min-height: 0;
+      border-radius: 12px;
+      border: 1px solid rgba(139, 188, 204, 0.28);
+      background: rgba(5, 20, 26, 0.92);
+      padding: 12px;
+      color: #b9e4cf;
+      overflow: auto;
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+      scrollbar-width: thin;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    .terminal-actions {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .terminal-input {
+      width: 100%;
+      background: rgba(8, 33, 42, 0.85);
+      border: 1px solid rgba(139, 188, 204, 0.35);
+      border-radius: 10px;
+      color: #d5edf5;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .command-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .openclaw-guide {
+      border: 1px solid rgba(139, 188, 204, 0.25);
+      border-radius: 10px;
+      background: rgba(8, 35, 45, 0.56);
+      padding: 10px;
+      font-size: 0.8rem;
+      color: #c6e5ee;
+      line-height: 1.5;
+    }
+
+    .openclaw-guide ol {
+      margin-left: 18px;
+    }
+
+    .command-item {
+      border: 1px solid rgba(139, 188, 204, 0.24);
+      background: rgba(9, 39, 49, 0.65);
+      border-radius: 10px;
+      padding: 9px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .command-code {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 0.8rem;
+      color: #c9ead9;
+      overflow-wrap: anywhere;
+    }
+
+    .mini-btn[disabled] {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .toast {
       position: fixed;
-      top: 16px;
       right: 20px;
-      padding: 6px 14px;
-      background: #1a1a1a;
-      border: 1px solid #444;
-      border-radius: 6px;
-      font-size: 0.85rem;
+      bottom: 18px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(139, 188, 204, 0.36);
+      background: rgba(8, 40, 50, 0.92);
+      color: #d8f0f7;
+      font-size: 0.84rem;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 20;
+      max-width: 360px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      border-color: rgba(255, 123, 123, 0.45);
+      color: #ffd5d5;
+      background: rgba(52, 18, 18, 0.92);
+    }
+
+    @keyframes riseIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @media (max-width: 1240px) {
+      .app {
+        grid-template-columns: 220px 1fr;
+      }
+
+      .right {
+        display: none;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .page-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .openclaw-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 880px) {
+      body {
+        overflow: auto;
+      }
+
+      .app {
+        grid-template-columns: 1fr;
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .left-rail,
+      .main,
+      .right {
+        animation: none;
+      }
+
+      .left-footer {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .chips {
+        justify-content: flex-start;
+      }
+
+      .compose {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        flex-direction: row;
+      }
+
+      .right {
+        display: grid;
+      }
     }
   </style>
 </head>
 <body>
-  <button id="langToggle" data-i18n="langToggle"></button>
-  <h1 data-i18n="title"></h1>
-  <textarea id="prompt" data-i18n="placeholder"></textarea>
-  <button id="startBtn" data-i18n="startBtn"></button>
+  <div class="app">
+    <aside class="left-rail panel">
+      <div class="brand">
+        <h1 data-i18n="title"></h1>
+        <span class="tag" data-i18n="agentLabel"></span>
+      </div>
+
+      <section class="status-card">
+        <h2 data-i18n="projectOverview"></h2>
+        <ul class="status-list">
+          <li><span data-i18n="currentProject"></span><strong data-i18n="projectName"></strong></li>
+          <li><span data-i18n="integrity"></span><strong data-i18n="integrityOk"></strong></li>
+          <li><span data-i18n="currentDraft"></span><strong id="currentDraftName" data-i18n="draftNotSelected"></strong></li>
+          <li><span data-i18n="queue"></span><strong data-i18n="queueCount"></strong></li>
+        </ul>
+      </section>
+
+      <nav class="nav" aria-label="main nav">
+        <button class="active" data-view="workspace" data-i18n="navWorkspace"></button>
+        <button data-view="projects" data-i18n="navProjects"></button>
+        <button data-view="media" data-i18n="navMedia"></button>
+        <button data-view="execution" data-i18n="navExecution"></button>
+        <button data-view="export" data-i18n="navExport"></button>
+        <button data-view="history" data-i18n="navHistory"></button>
+        <button data-view="settings" data-i18n="navSettings"></button>
+        <button data-view="openclaw" data-i18n="navOpenclaw"></button>
+      </nav>
+
+      <div class="left-footer">
+        <button id="langToggle" data-i18n="langToggle"></button>
+        <button data-i18n="diagnosis"></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar panel">
+        <div>
+          <h2 id="viewTitle" data-i18n="workspaceTitle"></h2>
+          <p id="viewSubtitle" data-i18n="workspaceSubtitle"></p>
+        </div>
+        <div class="chips">
+          <span class="chip" data-i18n="chipEngine"></span>
+          <span class="chip" id="selectedDraftChip" data-i18n="chipDraftEmpty"></span>
+          <span id="openclawStatusChip" class="chip status-chip unknown">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="openclawStatusText" data-i18n="openclawStatusUnknown"></span>
+          </span>
+          <span class="chip" data-i18n="chipModel"></span>
+        </div>
+      </header>
+
+      <section class="content-stack">
+        <section class="view active" id="view-workspace">
+          <section class="workspace">
+            <section class="chat panel">
+              <h3 class="section-title" data-i18n="dialogTitle"></h3>
+              <div class="messages" id="messages"></div>
+            </section>
+
+            <section class="tasks panel">
+              <h3 class="section-title" data-i18n="taskTitle"></h3>
+              <div class="task-item">
+                <div>
+                  <div data-i18n="task1"></div>
+                  <span data-i18n="task1Desc"></span>
+                </div>
+                <span class="pill done" data-i18n="stateDone"></span>
+              </div>
+              <div class="task-item">
+                <div>
+                  <div data-i18n="task2"></div>
+                  <span data-i18n="task2Desc"></span>
+                </div>
+                <span class="pill running" data-i18n="stateRunning"></span>
+              </div>
+              <div class="task-item">
+                <div>
+                  <div data-i18n="task3"></div>
+                  <span data-i18n="task3Desc"></span>
+                </div>
+                <span class="pill pending" data-i18n="statePending"></span>
+              </div>
+              <div class="task-item">
+                <div>
+                  <div data-i18n="task4"></div>
+                  <span data-i18n="task4Desc"></span>
+                </div>
+                <span class="pill pending" data-i18n="statePending"></span>
+              </div>
+
+              <div class="draft-list-wrap">
+                <h3 class="section-title" data-i18n="workspaceDraftListTitle"></h3>
+                <div id="workspaceDraftList" class="draft-list-grid"></div>
+              </div>
+            </section>
+          </section>
+
+          <section class="compose panel">
+            <textarea id="prompt" data-i18n="placeholder"></textarea>
+            <div class="actions">
+              <button id="startBtn" class="primary" data-i18n="startBtn"></button>
+              <button class="secondary" data-i18n="quickPlan"></button>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="view-projects">
+          <section class="page-grid">
+            <article class="panel page-card">
+              <h3 data-i18n="projectsCard1Title"></h3>
+              <p data-i18n="projectsCard1Desc"></p>
+              <ul class="list">
+                <li data-i18n="projectsItem1"></li>
+                <li data-i18n="projectsItem2"></li>
+                <li data-i18n="projectsItem3"></li>
+              </ul>
+            </article>
+            <article class="panel page-card">
+              <h3 data-i18n="projectsCard2Title"></h3>
+              <p data-i18n="projectsCard2Desc"></p>
+              <div class="draft-controls">
+                <select id="draftSelect" class="draft-select" aria-label="Draft selector"></select>
+                <button id="refreshDraftsBtn" class="mini-btn" data-i18n="refreshDrafts"></button>
+              </div>
+              <p id="draftHint" class="hint"></p>
+            </article>
+          </section>
+        </section>
+
+        <section class="view" id="view-media">
+          <section class="page-grid">
+            <article class="panel page-card">
+              <h3 data-i18n="mediaCard1Title"></h3>
+              <p data-i18n="mediaCard1Desc"></p>
+              <ul class="list">
+                <li data-i18n="mediaItem1"></li>
+                <li data-i18n="mediaItem2"></li>
+                <li data-i18n="mediaItem3"></li>
+              </ul>
+            </article>
+            <article class="panel page-card">
+              <h3 data-i18n="mediaCard2Title"></h3>
+              <p data-i18n="mediaCard2Desc"></p>
+              <ul class="list">
+                <li data-i18n="mediaItem4"></li>
+                <li data-i18n="mediaItem5"></li>
+                <li data-i18n="mediaItem6"></li>
+              </ul>
+            </article>
+          </section>
+        </section>
+
+        <section class="view" id="view-execution">
+          <section class="page-grid">
+            <article class="panel page-card">
+              <h3 data-i18n="executionCard1Title"></h3>
+              <p data-i18n="executionCard1Desc"></p>
+              <ul class="list">
+                <li data-i18n="executionItem1"></li>
+                <li data-i18n="executionItem2"></li>
+                <li data-i18n="executionItem3"></li>
+              </ul>
+            </article>
+            <article class="panel page-card">
+              <h3 data-i18n="executionCard2Title"></h3>
+              <p data-i18n="executionCard2Desc"></p>
+              <ul class="list">
+                <li data-i18n="executionItem4"></li>
+                <li data-i18n="executionItem5"></li>
+                <li data-i18n="executionItem6"></li>
+              </ul>
+            </article>
+          </section>
+        </section>
+
+        <section class="view" id="view-export">
+          <section class="page-grid">
+            <article class="panel page-card">
+              <h3 data-i18n="exportCard1Title"></h3>
+              <p data-i18n="exportCard1Desc"></p>
+              <ul class="list">
+                <li data-i18n="exportItem1"></li>
+                <li data-i18n="exportItem2"></li>
+                <li data-i18n="exportItem3"></li>
+              </ul>
+            </article>
+            <article class="panel page-card">
+              <h3 data-i18n="exportCard2Title"></h3>
+              <p data-i18n="exportCard2Desc"></p>
+              <ul class="list">
+                <li data-i18n="exportItem4"></li>
+                <li data-i18n="exportItem5"></li>
+                <li data-i18n="exportItem6"></li>
+              </ul>
+            </article>
+          </section>
+        </section>
+
+        <section class="view" id="view-history">
+          <section class="page-grid">
+            <article class="panel page-card">
+              <h3 data-i18n="historyCard1Title"></h3>
+              <p data-i18n="historyCard1Desc"></p>
+              <ul class="list">
+                <li data-i18n="historyItem1"></li>
+                <li data-i18n="historyItem2"></li>
+                <li data-i18n="historyItem3"></li>
+              </ul>
+            </article>
+            <article class="panel page-card">
+              <h3 data-i18n="historyCard2Title"></h3>
+              <p data-i18n="historyCard2Desc"></p>
+              <ul class="list">
+                <li data-i18n="historyItem4"></li>
+                <li data-i18n="historyItem5"></li>
+                <li data-i18n="historyItem6"></li>
+              </ul>
+            </article>
+          </section>
+        </section>
+
+        <section class="view" id="view-settings">
+          <section class="page-grid">
+            <article class="panel page-card">
+              <h3 data-i18n="settingsCard1Title"></h3>
+              <p data-i18n="settingsCard1Desc"></p>
+              <ul class="list">
+                <li data-i18n="settingsItem1"></li>
+                <li data-i18n="settingsItem2"></li>
+                <li data-i18n="settingsItem3"></li>
+              </ul>
+            </article>
+            <article class="panel page-card">
+              <h3 data-i18n="settingsCard2Title"></h3>
+              <p data-i18n="settingsCard2Desc"></p>
+              <div class="draft-controls">
+                <input id="draftRootInput" class="draft-select" type="text" data-i18n-placeholder="draftRootInputPlaceholder" />
+                <button id="browseDraftRootBtn" class="mini-btn" data-i18n="browseDraftRoot"></button>
+              </div>
+              <div class="draft-controls">
+                <button id="saveDraftRootBtn" class="mini-btn" data-i18n="saveDraftRoot"></button>
+                <button id="autoDraftRootBtn" class="mini-btn" data-i18n="autoDetectDraftRoot"></button>
+              </div>
+              <p id="draftRootHint" class="hint"></p>
+            </article>
+          </section>
+        </section>
+
+        <section class="view" id="view-openclaw">
+          <section class="openclaw-layout">
+            <article class="panel terminal-panel">
+              <div class="terminal-header">
+                <h3 data-i18n="openclawTerminalTitle"></h3>
+              </div>
+              <div id="openclawTerminal" class="terminal-box"></div>
+              <div class="terminal-actions">
+                <input id="openclawTerminalInput" class="terminal-input" type="text" data-i18n-placeholder="openclawTerminalInputPlaceholder" />
+                <button id="openclawTerminalSendBtn" class="mini-btn" data-i18n="openclawTerminalSend"></button>
+                <button id="openclawTerminalClearBtn" class="mini-btn" data-i18n="openclawTerminalClear"></button>
+              </div>
+            </article>
+            <article class="panel command-panel">
+              <h3 data-i18n="openclawCmdTitle"></h3>
+              <p data-i18n="openclawCmdDesc"></p>
+              <button id="relaunchAsAdminBtn" class="mini-btn" data-i18n="openclawRelaunchAdmin"></button>
+              <button id="recoverOpenClawBtn" class="mini-btn" data-i18n="openclawRecoverBtn"></button>
+              <div id="openclawCmdList" class="command-list"></div>
+              <div class="openclaw-guide">
+                <strong data-i18n="openclawGuideTitle"></strong>
+                <ol>
+                  <li data-i18n="openclawGuide1"></li>
+                  <li data-i18n="openclawGuide2"></li>
+                  <li data-i18n="openclawGuide3"></li>
+                  <li data-i18n="openclawGuide4"></li>
+                </ol>
+              </div>
+            </article>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <aside class="right">
+      <section class="preview panel">
+        <h3 class="section-title" data-i18n="previewTitle"></h3>
+        <div class="preview-box" data-i18n="previewPlaceholder"></div>
+        <div class="draft-preview">
+          <div class="draft-preview-row"><span data-i18n="draftPreviewNameLabel"></span><span id="previewDraftName" data-i18n="draftNotSelected"></span></div>
+          <div class="draft-preview-row"><span data-i18n="draftPreviewUpdatedLabel"></span><span id="previewDraftUpdated">-</span></div>
+          <div class="draft-preview-row"><span data-i18n="draftPreviewPathLabel"></span><span id="previewDraftPath">-</span></div>
+        </div>
+      </section>
+
+      <section class="ops panel">
+        <h3 class="section-title" data-i18n="opsTitle"></h3>
+        <div class="op-item">
+          <div data-i18n="op1"></div>
+          <div class="muted" data-i18n="op1Meta"></div>
+        </div>
+        <div class="op-item">
+          <div data-i18n="op2"></div>
+          <div class="muted" data-i18n="op2Meta"></div>
+        </div>
+        <div class="op-item">
+          <div data-i18n="op3"></div>
+          <div class="muted" data-i18n="op3Meta"></div>
+        </div>
+      </section>
+    </aside>
+  </div>
 
   <script src="i18n.js"></script>
+  <div id="openclawToast" class="toast"></div>
   <script>
     document.getElementById('langToggle').addEventListener('click', toggleLang)
+
+    const pageMeta = {
+      workspace: { title: 'workspaceTitle', subtitle: 'workspaceSubtitle' },
+      projects: { title: 'projectsTitle', subtitle: 'projectsSubtitle' },
+      media: { title: 'mediaTitle', subtitle: 'mediaSubtitle' },
+      execution: { title: 'executionTitle', subtitle: 'executionSubtitle' },
+      export: { title: 'exportTitle', subtitle: 'exportSubtitle' },
+      history: { title: 'historyTitle', subtitle: 'historySubtitle' },
+      settings: { title: 'settingsTitle', subtitle: 'settingsSubtitle' },
+      openclaw: { title: 'openclawTitle', subtitle: 'openclawSubtitle' },
+    }
+
+    let cachedDrafts = []
+    let openclawRunning = false
+    let toastTimer = null
+    let workspaceAgentRunning = false
+    let pendingAgentBubble = null
+    let streamTimer = null
+    let terminalReady = false
+
+    function shouldStickToBottom(element, threshold = 24) {
+      if (!element) return true
+      const distance = element.scrollHeight - element.scrollTop - element.clientHeight
+      return distance <= threshold
+    }
+
+    function applyOpenClawStatus(state) {
+      const chip = document.getElementById('openclawStatusChip')
+      const textEl = document.getElementById('openclawStatusText')
+      if (!chip || !textEl) return
+
+      const safeState = ['ready', 'recovering', 'error', 'not-installed'].includes(state) ? state : 'unknown'
+      chip.classList.remove('ready', 'recovering', 'error', 'unknown', 'not-installed')
+      chip.classList.add(safeState)
+
+      const keyMap = {
+        ready: 'openclawStatusReady',
+        recovering: 'openclawStatusRecovering',
+        error: 'openclawStatusError',
+        'not-installed': 'openclawStatusNotInstalled',
+        unknown: 'openclawStatusUnknown',
+      }
+
+      textEl.dataset.i18n = keyMap[safeState]
+      applyTranslations()
+    }
+
+    function setOpenClawButtonsDisabled(disabled) {
+      document.querySelectorAll('#openclawCmdList .mini-btn').forEach((btn) => {
+        btn.disabled = disabled
+      })
+    }
+
+    function showOpenClawToast(message, isError = false) {
+      const toast = document.getElementById('openclawToast')
+      if (!toast) return
+      toast.textContent = message
+      toast.classList.toggle('error', isError)
+      toast.classList.add('show')
+
+      if (toastTimer) clearTimeout(toastTimer)
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show')
+      }, 2600)
+    }
+
+    function appendOpenClawTerminal(text) {
+      const terminal = document.getElementById('openclawTerminal')
+      if (!terminal) return
+      const stickToBottom = shouldStickToBottom(terminal)
+      terminal.textContent += text.endsWith('\n') ? text : `${text}\n`
+      if (stickToBottom) {
+        terminal.scrollTop = terminal.scrollHeight
+      }
+    }
+
+    async function ensureEmbeddedTerminalStarted() {
+      if (!window.electronAPI || !window.electronAPI.startOpenClawTerminal) return false
+      if (terminalReady) return true
+
+      const startResult = await window.electronAPI.startOpenClawTerminal()
+      if (!startResult?.ok) {
+        appendOpenClawTerminal(`[terminal] ${startResult?.error || 'failed to start terminal'}`)
+        return false
+      }
+
+      terminalReady = true
+      return true
+    }
+
+    async function sendTerminalCommand(command) {
+      const text = String(command || '').trim()
+      if (!text) return
+      const started = await ensureEmbeddedTerminalStarted()
+      if (!started) return
+
+      appendOpenClawTerminal(`PS> ${text}`)
+      const result = await window.electronAPI.sendOpenClawTerminalInput(text)
+      if (!result?.ok) {
+        appendOpenClawTerminal(`${t('openclawInsertFail')} ${result?.error || ''}`)
+      }
+    }
+
+    function appendChatBubble(role, text) {
+      const msgList = document.getElementById('messages')
+      if (!msgList) return
+      const stickToBottom = shouldStickToBottom(msgList)
+
+      const row = document.createElement('div')
+      row.className = `chat-row ${role}`
+
+      const avatar = document.createElement('div')
+      avatar.className = 'avatar'
+      avatar.setAttribute('aria-hidden', 'true')
+      avatar.textContent = role === 'agent' ? 'AI' : (currentLang === 'zh' ? '你' : 'ME')
+
+      const bubble = document.createElement('div')
+      bubble.className = 'msg'
+      bubble.textContent = text
+
+      row.appendChild(avatar)
+      row.appendChild(bubble)
+      msgList.appendChild(row)
+      if (stickToBottom) {
+        msgList.scrollTop = msgList.scrollHeight
+      }
+
+      return bubble
+    }
+
+    function streamTextToBubble(bubble, text) {
+      if (!bubble) return
+      if (streamTimer) clearInterval(streamTimer)
+
+      const full = String(text || '')
+      let i = 0
+      bubble.textContent = ''
+
+      streamTimer = setInterval(() => {
+        i += Math.max(1, Math.floor(full.length / 80))
+        bubble.textContent = full.slice(0, i)
+        if (i >= full.length) {
+          clearInterval(streamTimer)
+          streamTimer = null
+        }
+      }, 20)
+    }
+
+    async function loadOpenClawCommands() {
+      const list = document.getElementById('openclawCmdList')
+      if (!list) return
+      list.innerHTML = ''
+
+      if (!window.electronAPI || !window.electronAPI.getOpenClawCommands) {
+        appendOpenClawTerminal(t('openclawApiMissing'))
+        return
+      }
+
+      const commands = await window.electronAPI.getOpenClawCommands()
+      if (!Array.isArray(commands) || !commands.length) {
+        appendOpenClawTerminal(t('openclawNoCommands'))
+        return
+      }
+
+      commands.forEach(item => {
+        const row = document.createElement('div')
+        row.className = 'command-item'
+
+        const code = document.createElement('div')
+        code.className = 'command-code'
+        code.textContent = item.command
+
+        const actionBtn = document.createElement('button')
+        actionBtn.className = 'mini-btn'
+        actionBtn.textContent = t('openclawInsertBtn')
+        actionBtn.addEventListener('click', async () => {
+          await sendTerminalCommand(item.command)
+        })
+
+        row.appendChild(code)
+        row.appendChild(actionBtn)
+        list.appendChild(row)
+      })
+    }
+
+    function draftNameFromPath(draftPath) {
+      if (!draftPath) return t('draftNotSelected')
+      const normalized = draftPath.replace(/\\/g, '/')
+      const parts = normalized.split('/').filter(Boolean)
+      return parts[parts.length - 1] || t('draftNotSelected')
+    }
+
+    function syncSelectedDraftUI(draftPath) {
+      const draftName = draftNameFromPath(draftPath)
+      const draftLabel = t('chipDraftPrefix') + draftName
+      document.getElementById('currentDraftName').textContent = draftName
+      document.getElementById('selectedDraftChip').textContent = draftLabel
+      updateDraftPreview(draftPath)
+    }
+
+    function setHintText(elementId, key, append = '') {
+      const hint = document.getElementById(elementId)
+      if (!hint) return
+      hint.textContent = append ? `${t(key)} ${append}` : t(key)
+    }
+
+    function setDraftHint(key, append = '') {
+      setHintText('draftHint', key, append)
+    }
+
+    function setDraftRootHint(key, append = '') {
+      setHintText('draftRootHint', key, append)
+    }
+
+    function formatUpdatedTime(updatedAt) {
+      if (!updatedAt) return '-'
+      const locale = currentLang === 'zh' ? 'zh-CN' : 'en-US'
+      return new Date(updatedAt).toLocaleString(locale, { hour12: false })
+    }
+
+    function updateDraftPreview(selectedPath) {
+      const selected = cachedDrafts.find(item => item.path === selectedPath)
+      document.getElementById('previewDraftName').textContent = selected ? selected.name : t('draftNotSelected')
+      document.getElementById('previewDraftUpdated').textContent = selected ? formatUpdatedTime(selected.updatedAt) : '-'
+      document.getElementById('previewDraftPath').textContent = selected ? selected.path : '-'
+    }
+
+    function renderWorkspaceDraftList(drafts, selectedPath) {
+      const list = document.getElementById('workspaceDraftList')
+      list.innerHTML = ''
+
+      if (!drafts.length) {
+        const empty = document.createElement('div')
+        empty.className = 'draft-meta'
+        empty.textContent = t('noDraftsFound')
+        list.appendChild(empty)
+        return
+      }
+
+      drafts.forEach(draft => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.className = 'draft-item'
+        if (draft.path === selectedPath) button.classList.add('active')
+
+        const name = document.createElement('div')
+        name.className = 'draft-name'
+        name.textContent = draft.name
+
+        const meta = document.createElement('div')
+        meta.className = 'draft-meta'
+        meta.textContent = `${t('draftUpdatedAt')}: ${formatUpdatedTime(draft.updatedAt)}`
+
+        button.appendChild(name)
+        button.appendChild(meta)
+        button.addEventListener('click', async () => {
+          await selectDraft(draft.path)
+        })
+
+        list.appendChild(button)
+      })
+    }
+
+    async function syncDraftRootInput() {
+      if (!window.electronAPI || !window.electronAPI.getDraftRoot) return
+      const rootInfo = await window.electronAPI.getDraftRoot()
+      const input = document.getElementById('draftRootInput')
+      if (input) input.value = rootInfo?.draftRoot || ''
+      setDraftRootHint('draftRootHint', rootInfo?.resolvedDraftRoot || t('draftRootUnknown'))
+    }
+
+    async function refreshDraftList() {
+      const selector = document.getElementById('draftSelect')
+      selector.innerHTML = ''
+
+      if (!window.electronAPI || !window.electronAPI.listDrafts) {
+        const emptyOpt = document.createElement('option')
+        emptyOpt.value = ''
+        emptyOpt.textContent = t('draftApiUnavailable')
+        selector.appendChild(emptyOpt)
+        selector.disabled = true
+        setDraftHint('draftApiUnavailable')
+        renderWorkspaceDraftList([], '')
+        syncSelectedDraftUI('')
+        return
+      }
+
+      const result = await window.electronAPI.listDrafts()
+      const drafts = result?.drafts || []
+      const selectedPath = result?.selectedDraftPath || ''
+      cachedDrafts = drafts
+      selector.disabled = drafts.length === 0
+
+      if (drafts.length === 0) {
+        const emptyOpt = document.createElement('option')
+        emptyOpt.value = ''
+        emptyOpt.textContent = t('noDraftsFound')
+        selector.appendChild(emptyOpt)
+        setDraftHint('draftRootHint', result?.root || t('draftRootUnknown'))
+        renderWorkspaceDraftList([], '')
+        syncSelectedDraftUI('')
+        await syncDraftRootInput()
+        return
+      }
+
+      const placeholderOpt = document.createElement('option')
+      placeholderOpt.value = ''
+      placeholderOpt.textContent = t('chooseDraftPlaceholder')
+      selector.appendChild(placeholderOpt)
+
+      drafts.forEach(draft => {
+        const opt = document.createElement('option')
+        opt.value = draft.path
+        opt.textContent = draft.name
+        selector.appendChild(opt)
+      })
+
+      selector.value = selectedPath || ''
+      syncSelectedDraftUI(selectedPath)
+      renderWorkspaceDraftList(drafts, selectedPath)
+      setDraftHint('draftRootHint', result?.root || t('draftRootUnknown'))
+      await syncDraftRootInput()
+    }
+
+    async function selectDraft(draftPath) {
+      if (!window.electronAPI || !window.electronAPI.selectDraft) return
+      const result = await window.electronAPI.selectDraft(draftPath)
+      if (!result?.ok) {
+        setDraftHint('selectDraftFailed')
+        setDraftRootHint('selectDraftFailed')
+        return
+      }
+
+      const selector = document.getElementById('draftSelect')
+      selector.value = result.selectedDraftPath || ''
+      syncSelectedDraftUI(result.selectedDraftPath)
+      renderWorkspaceDraftList(cachedDrafts, result.selectedDraftPath)
+      setDraftHint(result.selectedDraftPath ? 'selectDraftSuccess' : 'draftNotSelected')
+      setDraftRootHint(result.selectedDraftPath ? 'selectDraftSuccess' : 'draftNotSelected')
+    }
+
+    async function saveDraftRootFromInput() {
+      if (!window.electronAPI || !window.electronAPI.setDraftRoot) return
+      const input = document.getElementById('draftRootInput')
+      const pathValue = input.value.trim()
+      const result = await window.electronAPI.setDraftRoot(pathValue)
+      if (!result?.ok) {
+        setDraftRootHint('saveDraftRootFailed')
+        return
+      }
+      setDraftRootHint('saveDraftRootSuccess', result.resolvedDraftRoot || t('draftRootUnknown'))
+      await refreshDraftList()
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.nav button').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName)
+      })
+
+      document.querySelectorAll('.view').forEach(view => {
+        view.classList.toggle('active', view.id === `view-${viewName}`)
+      })
+
+      const meta = pageMeta[viewName] || pageMeta.workspace
+      document.getElementById('viewTitle').dataset.i18n = meta.title
+      document.getElementById('viewSubtitle').dataset.i18n = meta.subtitle
+      document.querySelector('.app').classList.toggle('openclaw-mode', viewName === 'openclaw')
+      applyTranslations()
+
+      if (viewName === 'openclaw') {
+        loadOpenClawCommands()
+        ensureEmbeddedTerminalStarted()
+      }
+    }
+
+    document.querySelectorAll('.nav button[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view))
+    })
+
+    document.getElementById('refreshDraftsBtn').addEventListener('click', refreshDraftList)
+
+    document.getElementById('draftSelect').addEventListener('change', async (event) => {
+      await selectDraft(event.target.value)
+    })
+
+    document.getElementById('saveDraftRootBtn').addEventListener('click', saveDraftRootFromInput)
+
+    document.getElementById('autoDraftRootBtn').addEventListener('click', async () => {
+      if (!window.electronAPI || !window.electronAPI.setDraftRoot) return
+      const result = await window.electronAPI.setDraftRoot('')
+      if (!result?.ok) {
+        setDraftRootHint('saveDraftRootFailed')
+        return
+      }
+      document.getElementById('draftRootInput').value = ''
+      setDraftRootHint('autoDetectDone', result.resolvedDraftRoot || t('draftRootUnknown'))
+      await refreshDraftList()
+    })
+
+    document.getElementById('browseDraftRootBtn').addEventListener('click', async () => {
+      if (!window.electronAPI || !window.electronAPI.pickDraftRoot) return
+      const result = await window.electronAPI.pickDraftRoot()
+      if (result?.canceled) return
+      document.getElementById('draftRootInput').value = result?.draftRoot || ''
+      setDraftRootHint('pathChosen', result?.draftRoot || '')
+    })
+
+    document.getElementById('recoverOpenClawBtn').addEventListener('click', async () => {
+      if (!window.electronAPI || !window.electronAPI.recoverOpenClaw) return
+      appendOpenClawTerminal(t('openclawRecoverStart'))
+      const result = await window.electronAPI.recoverOpenClaw()
+      if (result?.ok) {
+        appendOpenClawTerminal(t('openclawRecoverOk'))
+        showOpenClawToast(t('openclawRecoverToastOk'))
+      } else {
+        appendOpenClawTerminal(`${t('openclawRecoverFail')} ${result?.error || ''}`)
+        showOpenClawToast(t('openclawRecoverToastFail'), true)
+      }
+    })
+
+    document.getElementById('openclawTerminalSendBtn').addEventListener('click', async () => {
+      const input = document.getElementById('openclawTerminalInput')
+      await sendTerminalCommand(input.value)
+      input.value = ''
+    })
+
+    document.getElementById('openclawTerminalInput').addEventListener('keydown', async (event) => {
+      if (event.key !== 'Enter') return
+      event.preventDefault()
+      const input = document.getElementById('openclawTerminalInput')
+      await sendTerminalCommand(input.value)
+      input.value = ''
+    })
+
+    document.getElementById('openclawTerminalClearBtn').addEventListener('click', () => {
+      const terminal = document.getElementById('openclawTerminal')
+      terminal.textContent = ''
+    })
+
+    document.getElementById('relaunchAsAdminBtn').addEventListener('click', async () => {
+      if (!window.electronAPI || !window.electronAPI.relaunchAsAdmin) return
+      appendOpenClawTerminal(t('openclawRelaunching'))
+      const result = await window.electronAPI.relaunchAsAdmin()
+      if (!result?.ok) {
+        appendOpenClawTerminal(`${t('openclawRelaunchFail')} ${result?.error || ''}`)
+      }
+    })
 
     document.getElementById('startBtn').addEventListener('click', () => {
       const prompt = document.getElementById('prompt').value.trim()
       if (!prompt) return alert(t('emptyAlert'))
-      console.log('prompt submitted:', prompt)
-      // TODO: 通过 preload/IPC 传递给主进程
+
+      if (workspaceAgentRunning) {
+        showOpenClawToast(t('workspaceAgentBusy'), true)
+        return
+      }
+
+      appendChatBubble('user', prompt)
+      const waitingBubble = appendChatBubble('agent', t('workspaceAgentThinking'))
+      pendingAgentBubble = waitingBubble
+
+      workspaceAgentRunning = true
+      document.getElementById('startBtn').disabled = true
+      document.getElementById('prompt').value = ''
+
+      if (!window.electronAPI || !window.electronAPI.runWorkspaceAgent) {
+        waitingBubble.textContent = t('workspaceAgentUnavailable')
+        workspaceAgentRunning = false
+        document.getElementById('startBtn').disabled = false
+        return
+      }
+
+      window.electronAPI.runWorkspaceAgent(prompt).then((result) => {
+        if (!result?.ok) {
+          waitingBubble.textContent = `${t('workspaceAgentStartFailed')} ${result?.error || ''}`
+          workspaceAgentRunning = false
+          document.getElementById('startBtn').disabled = false
+          pendingAgentBubble = null
+        } else {
+          waitingBubble.textContent = t('workspaceAgentStreaming')
+        }
+      })
     })
+
+    switchView('workspace')
+
+    appendOpenClawTerminal(t('openclawTerminalBoot'))
+    appendOpenClawTerminal(t('openclawTerminalTip'))
+
+    if (window.electronAPI && window.electronAPI.isProcessElevated) {
+      window.electronAPI.isProcessElevated().then((result) => {
+        if (result?.elevated) {
+          appendOpenClawTerminal(t('openclawElevatedYes'))
+        } else {
+          appendOpenClawTerminal(t('openclawElevatedNo'))
+        }
+      })
+    }
+
+    if (window.electronAPI && window.electronAPI.onOpenClawOutput) {
+      window.electronAPI.onOpenClawOutput((payload) => {
+        const text = payload?.text || ''
+        if (!text) return
+        appendOpenClawTerminal(text.replace(/\r/g, ''))
+      })
+    }
+
+    if (window.electronAPI && window.electronAPI.onOpenClawRecoveryStatus) {
+      window.electronAPI.onOpenClawRecoveryStatus((payload) => {
+        const text = payload?.text || ''
+        if (!text) return
+        appendOpenClawTerminal(text)
+      })
+    }
+
+    if (window.electronAPI && window.electronAPI.onOpenClawRuntimeStatus) {
+      window.electronAPI.onOpenClawRuntimeStatus((payload) => {
+        applyOpenClawStatus(payload?.state)
+      })
+    }
+
+    if (window.electronAPI && window.electronAPI.getOpenClawRuntimeStatus) {
+      window.electronAPI.getOpenClawRuntimeStatus().then((status) => {
+        applyOpenClawStatus(status?.state)
+      })
+    }
+
+    if (window.electronAPI && window.electronAPI.onOpenClawCommandFinished) {
+      window.electronAPI.onOpenClawCommandFinished((payload) => {
+        openclawRunning = false
+        setOpenClawButtonsDisabled(false)
+        if (payload?.ok) {
+          appendOpenClawTerminal(t('openclawInstallFinished'))
+          showOpenClawToast(t('openclawInstallSuccessToast'))
+        } else {
+          appendOpenClawTerminal(`${t('openclawInstallFailed')} code=${payload?.code ?? -1}`)
+          showOpenClawToast(t('openclawInstallFailedToast'), true)
+        }
+      })
+    }
+
+    ensureEmbeddedTerminalStarted()
+
+    if (window.electronAPI && window.electronAPI.onWorkspaceAgentOutput) {
+      window.electronAPI.onWorkspaceAgentOutput((payload) => {
+        const text = (payload?.text || '').replace(/\r/g, '').trim()
+        if (!text) return
+        appendOpenClawTerminal(text)
+      })
+    }
+
+    if (window.electronAPI && window.electronAPI.onWorkspaceAgentFinished) {
+      window.electronAPI.onWorkspaceAgentFinished((payload) => {
+        workspaceAgentRunning = false
+        document.getElementById('startBtn').disabled = false
+
+        if (payload?.ok) {
+          const reply = (payload?.reply || '').trim() || t('workspaceAgentNoReply')
+          const bubble = pendingAgentBubble || appendChatBubble('agent', '')
+          streamTextToBubble(bubble, reply)
+        } else {
+          const errText = payload?.stderr?.trim() || payload?.error || t('workspaceAgentFailed')
+          const bubble = pendingAgentBubble || appendChatBubble('agent', '')
+          bubble.textContent = `${t('workspaceAgentFailed')} ${errText}`
+        }
+
+        pendingAgentBubble = null
+      })
+    }
+
+    refreshDraftList()
+
+    syncDraftRootInput()
+
+    if (window.electronAPI && window.electronAPI.onSelectedDraftChanged) {
+      window.electronAPI.onSelectedDraftChanged((draftPath) => {
+        syncSelectedDraftUI(draftPath)
+        renderWorkspaceDraftList(cachedDrafts, draftPath)
+      })
+    }
+
+    if (window.electronAPI && window.electronAPI.onDraftRootChanged) {
+      window.electronAPI.onDraftRootChanged(async () => {
+        await refreshDraftList()
+      })
+    }
   </script>
 </body>
 </html>

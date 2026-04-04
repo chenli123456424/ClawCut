@@ -1,0 +1,49 @@
+部署 OpenClaw 后如何启动
+在完成 OpenClaw 的安装和初始化配置后，启动服务非常简单，主要通过命令行操作即可。
+
+1. 启动 OpenClaw 服务
+在管理员权限的 PowerShell 或终端中运行：
+
+openclaw start
+这会启动 OpenClaw 的核心服务，使其开始监听并处理指令 知乎专栏。
+
+2. 启动 Gateway（Web 控制台）
+如果需要通过浏览器访问 Web 界面或管理界面，需要先安装并启动 Gateway：
+
+openclaw gateway install
+openclaw gateway start
+安装后会自动创建计划任务，实现开机自启 腾讯云。
+启动成功后，你可以通过浏览器访问：
+
+http://127.0.0.1:18789
+看到登录界面即表示 Gateway 正常运行 知乎专栏+1。
+
+3. 查看服务状态
+随时可以检查服务是否运行：
+
+openclaw status
+如果显示 Running，说明服务正常 腾讯云。
+
+4. 停止或重启服务
+
+停止服务：
+
+openclaw stop
+重启服务：
+
+openclaw restart
+5. 查看日志
+如果遇到问题，可以查看实时日志：
+
+openclaw logs
+这有助于排查启动失败或运行异常的情况 知乎专栏。
+
+小贴士
+
+确保在管理员权限下运行命令，避免权限不足导致启动失败。
+
+如果是首次启动，建议先运行 openclaw onboard 完成初始化配置，再启动服务 知乎专栏。
+
+如果使用 Gateway，记得在防火墙或安全软件中允许 127.0.0.1:18789 端口的访问。
+
+这样，你就可以在部署完成后快速启动 OpenClaw 并开始使用了。

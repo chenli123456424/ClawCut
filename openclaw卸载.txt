@@ -1,0 +1,63 @@
+卸载
+
+两条路径：
+如果还在安装，这条路很简单。openclaw
+如果CLI已经消失但服务仍在运行，则手动移除服务。
+​
+简单路径（CLI仍安装）
+推荐：使用内置卸载程序：
+openclaw uninstall
+非交互式（自动化/NPX）：
+openclaw uninstall --all --yes --non-interactive
+npx -y openclaw uninstall --all --yes --non-interactive
+手动步骤（结果相同）：
+停止网关服务：
+openclaw gateway stop
+卸载网关服务（launchd/systemd/schtasks）：
+openclaw gateway uninstall
+删除状态 + 配置：
+rm -rf "${OPENCLAW_STATE_DIR:-$HOME/.openclaw}"
+如果你设置了状态目录外的自定义位置，也要删除那个文件。OPENCLAW_CONFIG_PATH
+删除你的工作区（可选，移除代理文件）：
+rm -rf ~/.openclaw/workspace
+移除CLI安装（选择你用过的那个）：
+npm rm -g openclaw
+pnpm remove -g openclaw
+bun remove -g openclaw
+如果你安装了macOS应用：
+rm -rf /Applications/OpenClaw.app
+注释：
+如果你用了配置文件（/），每个状态都重复步骤3（默认为）。--profileOPENCLAW_PROFILE~/.openclaw-<profile>
+在远程模式下，状态指令位于网关主机上，所以也要在那里运行第1到第4步。
+​
+手动移除服务（未安装CLI）
+如果网关服务还在运行但缺失，就用这个。openclaw
+​
+macOS（已启动）
+默认标签为（或;遗留可能仍然存在）：ai.openclaw.gatewayai.openclaw.<profile>com.openclaw.*
+launchctl bootout gui/$UID/ai.openclaw.gateway
+rm -f ~/Library/LaunchAgents/ai.openclaw.gateway.plist
+如果你用的是配置文件，请用 替换标签和 plist 名称。如果有旧的塑料板，请拆除。ai.openclaw.<profile>com.openclaw.*
+​
+Linux（系统用户单元）
+默认单位名称为（或）：openclaw-gateway.serviceopenclaw-gateway-<profile>.service
+systemctl --user disable --now openclaw-gateway.service
+rm -f ~/.config/systemd/user/openclaw-gateway.service
+systemctl --user daemon-reload
+​
+Windows（定时任务）
+默认任务名称为（或）。 任务脚本存放在你的州政府指令下。OpenClaw GatewayOpenClaw Gateway (<profile>)
+schtasks /Delete /F /TN "OpenClaw Gateway"
+Remove-Item -Force "$env:USERPROFILE\.openclaw\gateway.cmd"
+如果你用的是配置文件，删除匹配的任务名称和。~\.openclaw-<profile>\gateway.cmd
+​
+正常安装与源代码的检查
+​
+正常安装（install.sh / npm / pnpm / bun）
+如果你使用或，CLI是安装在 的。 用（或者/如果你是用这种方式安装的话）把它拆下来。https://openclaw.ai/install.shinstall.ps1npm install -g openclaw@latestnpm rm -g openclawpnpm remove -gbun remove -g
+​
+源代码检查（git克隆）
+如果你从收件结账处跑（+/）：git cloneopenclaw ...bun run openclaw ...
+在删除仓库之前先卸载网关服务（使用上面的简单路径或手动移除服务）。
+删除仓库目录。
+如上所示，移除状态 + 工作空间。
